@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Personal Income & Expense Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --card: #ffffff;
+      --accent: #0b67ff;
+      --muted: #666666;
+      --border: #e1e4ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: #111827;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 22px;
+      margin: 0;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #e5edff;
+      color: #1d3fbf;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* Inputs */
+    input, select, button, textarea {
+      font: inherit;
+    }
+    input, select, textarea {
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      width: 100%;
+    }
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    button {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      background: #f9fafb;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    button.small {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+    button.danger {
+      border-color: #fecaca;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* Layouts */
+    .grid {
+      display: grid;
+      gap: 8px;
+    }
+    .grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Summary */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .summary-item {
+      background: #f3f4ff;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .summary-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .summary-item strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 16px;
+    }
+    .summary-income { background: #ecfdf3; }
+    .summary-expense { background: #fef2f2; }
+    .summary-saving { background: #eff6ff; }
+    .summary-balance { background: #f5f3ff; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 8px 6px;
+      border-bottom: 1px solid #edf0f7;
+      text-align: left;
+    }
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+      font-size: 12px;
+      color: #4b5563;
+    }
+    tbody tr:nth-child(even) {
+      background: #fafbff;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .pill-income {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .pill-expense {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .pill-saving {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .muted {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .flex {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 16px; }
+      .grid-4, .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .summary {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Personal Money Tracker</h1>
+        <div class="muted">Track income, expenses, savings & account balances</div>
+      </div>
+      <span class="badge">Data stored locally in your browser</span>
+    </header>
+
+    <!-- Summary -->
+    <section class="card">
+      <div class="card-title">
+        <span>Overview</span>
+        <button id="btnExport" class="small">Export Transactions CSV</button>
+      </div>
+      <div class="summary">
+        <div class="summary-item summary-income">
+          <span>Total Income</span>
+          <strong id="sumIncome">₹0</strong>
+        </div>
+        <div class="summary-item summary-expense">
+          <span>Total Expense</span>
+          <strong id="sumExpense">₹0</strong>
+        </div>
+        <div class="summary-item summary-saving">
+          <span>Total Saved</span>
+          <strong id="sumSaving">₹0</strong>
+        </div>
+        <div class="summary-item summary-balance">
+          <span>Net Balance (All Accounts)</span>
+          <strong id="sumBalance">₹0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accounts -->
+    <section class="card">
+      <div class="card-title">
+        <span>Bank Accounts</span>
+        <small>Maintain multiple accounts (SBI, HDFC, ICICI, etc.)</small>
+      </div>
+      <div class="grid grid-4" style="margin-bottom: 10px;">
+        <label>
+          Account Name
+          <input id="accName" placeholder="e.g. HDFC Salary" />
+        </label>
+        <label>
+          Opening Balance
+          <input id="accOpening" type="number" step="0.01" placeholder="e.g. 15000" />
+        </label>
+        <div style="align-self:flex-end;">
+          <button id="btnAddAccount" class="primary">Add / Update Account</button>
+        </div>
+        <div style="align-self:flex-end;text-align:right;">
+          <button id="btnResetAll" class="danger small">Reset All Data</button>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th>Opening Balance</th>
+            <th>Net Transactions</th>
+            <th>Current Balance</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="accountsBody"></tbody>
+      </table>
+      <div class="muted" style="margin-top:8px;">
+        Note: Net Transactions = Income + Savings − Expenses (for that account).
+      </div>
+    </section>
+
+    <!-- Transactions -->
+    <section class="card">
+      <div class="card-title">
+        <span>Transactions</span>
+        <small>Record income, expense & savings for each account</small>
+      </div>
+
+      <div class="grid grid-4" style="margin-bottom:10px;">
+        <label>
+          Date
+          <input type="date" id="txDate" />
+        </label>
+        <label>
+          Type
+          <select id="txType">
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+            <option value="saving">Saving</option>
+          </select>
+        </label>
+        <label>
+          Account
+          <select id="txAccount"></select>
+        </label>
+        <label>
+          Amount
+          <input type="number" id="txAmount" step="0.01" placeholder="e.g. 5000" />
+        </label>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:10px;">
+        <label>
+          Category / Tag
+          <input id="txCategory" placeholder="e.g. Salary, Rent, SIP" />
+        </label>
+        <label>
+          Notes
+          <input id="txNotes" placeholder="Optional notes" />
+        </label>
+      </div>
+
+      <div class="flex-between" style="margin-bottom:10px;">
+        <button id="btnAddTx" class="primary">Add Transaction</button>
+        <div class="flex">
+          <label>
+            Filter by account
+            <select id="filterAccount"></select>
+          </label>
+          <label>
+            Type
+            <select id="filterType">
+              <option value="all">All</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+              <option value="saving">Saving</option>
+            </select>
+          </label>
+          <label>
+            From
+            <input type="date" id="filterFrom" />
+          </label>
+          <label>
+            To
+            <input type="date" id="filterTo" />
+          </label>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Account</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+
+      <div class="muted" style="margin-top:8px;">
+        Tip: Use <strong>Saving</strong> type for FD, RD, SIP, or transfers to saving / investment accounts.
+      </div>
+    </section>
+
+    <footer class="muted" style="margin-top:10px;text-align:center;">
+      This is an offline personal tracker. Data is stored only in your browser (localStorage).
+    </footer>
+  </div>
+
+  <script>
+    // --- Storage keys ---
+    const KEY_ACCOUNTS = "personal_tracker_accounts_v1";
+    const KEY_TX = "personal_tracker_transactions_v1";
+
+    // --- State ---
+    let accounts = load(KEY_ACCOUNTS, [
+      { name: "Sample - HDFC Salary", opening: 25000 },
+      { name: "Sample - SBI Savings", opening: 10000 }
+    ]);
+    let transactions = load(KEY_TX, [
+      {
+        id: uid(),
+        date: todayISO(),
+        type: "income",
+        account: "Sample - HDFC Salary",
+        amount: 50000,
+        category: "Salary",
+        notes: "Example entry"
+      },
+      {
+        id: uid(),
+        date: todayISO(),
+        type: "expense",
+        account: "Sample - HDFC Salary",
+        amount: 8000,
+        category: "Rent",
+        notes: "Example entry"
+      },
+      {
+        id: uid(),
+        date: todayISO(),
+        type: "saving",
+        account: "Sample - SBI Savings",
+        amount: 5000,
+        category: "SIP",
+        notes: "Example entry"
+      }
+    ]);
+
+    function load(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) {
+          localStorage.setItem(key, JSON.stringify(fallback));
+          return fallback.slice();
+        }
+        return JSON.parse(raw) || fallback.slice();
+      } catch {
+        return fallback.slice();
+      }
+    }
+    function save(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function uid() {
+      return "TX-" + Math.random().toString(36).slice(2, 10);
+    }
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+    function fmtMoney(n) {
+      const num = Number(n) || 0;
+      return "₹" + num.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    // --- DOM references ---
+    const accountsBody = document.getElementById("accountsBody");
+    const txBody = document.getElementById("txBody");
+
+    const sumIncomeEl = document.getElementById("sumIncome");
+    const sumExpenseEl = document.getElementById("sumExpense");
+    const sumSavingEl = document.getElementById("sumSaving");
+    const sumBalanceEl = document.getElementById("sumBalance");
+
+    const txAccountSelect = document.getElementById("txAccount");
+    const filterAccountSelect = document.getElementById("filterAccount");
+
+    // --- Rendering ---
+    function renderAccounts() {
+      accountsBody.innerHTML = "";
+      const accTotals = accountTotals();
+
+      accounts.forEach(acc => {
+        const key = acc.name;
+        const totals = accTotals[key] || { income: 0, expense: 0, saving: 0 };
+        const net = totals.income + totals.saving - totals.expense;
+        const current = (Number(acc.opening) || 0) + net;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(acc.name)}</td>
+          <td>${fmtMoney(acc.opening)}</td>
+          <td>${fmtMoney(net)}</td>
+          <td><strong>${fmtMoney(current)}</strong></td>
+          <td><button class="small" data-account="${escapeHtml(acc.name)}" data-action="del-account">Delete</button></td>
+        `;
+        accountsBody.appendChild(tr);
+      });
+
+      // Refresh account dropdowns
+      txAccountSelect.innerHTML = "";
+      filterAccountSelect.innerHTML = `<option value="all">All accounts</option>`;
+      accounts.forEach(acc => {
+        const opt1 = document.createElement("option");
+        opt1.value = acc.name;
+        opt1.textContent = acc.name;
+        txAccountSelect.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = acc.name;
+        opt2.textContent = acc.name;
+        filterAccountSelect.appendChild(opt2);
+      });
+    }
+
+    function renderTransactions() {
+      txBody.innerHTML = "";
+
+      const filterAcc = filterAccountSelect.value || "all";
+      const filterType = document.getElementById("filterType").value || "all";
+      const from = document.getElementById("filterFrom").value;
+      const to = document.getElementById("filterTo").value;
+
+      const filtered = transactions.filter(t => {
+        if (filterAcc !== "all" && t.account !== filterAcc) return false;
+        if (filterType !== "all" && t.type !== filterType) return false;
+        if (from && t.date < from) return false;
+        if (to && t.date > to) return false;
+        return true;
+      }).sort((a, b) => a.date.localeCompare(b.date));
+
+      filtered.forEach(t => {
+        const tr = document.createElement("tr");
+        let pillClass = "pill-income";
+        let typeLabel = "Income";
+        if (t.type === "expense") { pillClass = "pill-expense"; typeLabel = "Expense"; }
+        if (t.type === "saving") { pillClass = "pill-saving"; typeLabel = "Saving"; }
+
+        tr.innerHTML = `
+          <td>${t.date}</td>
+          <td>${escapeHtml(t.account)}</td>
+          <td><span class="pill ${pillClass}">${typeLabel}</span></td>
+          <td>${escapeHtml(t.category || "")}</td>
+          <td>${fmtMoney(t.amount)}</td>
+          <td>${escapeHtml(t.notes || "")}</td>
+          <td><button class="small" data-id="${t.id}" data-action="del-tx">Delete</button></td>
+        `;
+        txBody.appendChild(tr);
+      });
+    }
+
+    function renderSummary() {
+      let income = 0, expense = 0, saving = 0;
+      transactions.forEach(t => {
+        const amt = Number(t.amount) || 0;
+        if (t.type === "income") income += amt;
+        if (t.type === "expense") expense += amt;
+        if (t.type === "saving") saving += amt;
+      });
+
+      // Net balance = sum of all account current balances
+      const accTotals = accountTotals();
+      let totalBalance = 0;
+      accounts.forEach(acc => {
+        const totals = accTotals[acc.name] || { income: 0, expense: 0, saving: 0 };
+        const net = totals.income + totals.saving - totals.expense;
+        totalBalance += (Number(acc.opening) || 0) + net;
+      });
+
+      sumIncomeEl.textContent = fmtMoney(income);
+      sumExpenseEl.textContent = fmtMoney(expense);
+      sumSavingEl.textContent = fmtMoney(saving);
+      sumBalanceEl.textContent = fmtMoney(totalBalance);
+    }
+
+    function accountTotals() {
+      const m = {};
+      transactions.forEach(t => {
+        const acc = t.account;
+        if (!m[acc]) m[acc] = { income: 0, expense: 0, saving: 0 };
+        const amt = Number(t.amount) || 0;
+        if (t.type === "income") m[acc].income += amt;
+        if (t.type === "expense") m[acc].expense += amt;
+        if (t.type === "saving") m[acc].saving += amt;
+      });
+      return m;
+    }
+
+    function renderAll() {
+      renderAccounts();
+      renderTransactions();
+      renderSummary();
+    }
+
+    function escapeHtml(s) {
+      if (!s) return "";
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // --- Event handlers: Accounts ---
+    document.getElementById("btnAddAccount").addEventListener("click", () => {
+      const name = document.getElementById("accName").value.trim();
+      const opening = parseFloat(document.getElementById("accOpening").value) || 0;
+      if (!name) {
+        alert("Please enter account name");
+        return;
+      }
+      const existing = accounts.find(a => a.name === name);
+      if (existing) {
+        if (!confirm("Account already exists. Update opening balance?")) return;
+        existing.opening = opening;
+      } else {
+        accounts.push({ name, opening });
+      }
+      save(KEY_ACCOUNTS, accounts);
+      document.getElementById("accName").value = "";
+      document.getElementById("accOpening").value = "";
+      renderAll();
+    });
+
+    accountsBody.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-action='del-account']");
+      if (!btn) return;
+      const name = btn.dataset.account;
+      if (!confirm(`Delete account "${name}"? This will NOT delete transactions.`)) return;
+      accounts = accounts.filter(a => a.name !== name);
+      save(KEY_ACCOUNTS, accounts);
+      renderAll();
+    });
+
+    // --- Event handlers: Transactions ---
+    document.getElementById("btnAddTx").addEventListener("click", () => {
+      const date = document.getElementById("txDate").value || todayISO();
+      const type = document.getElementById("txType").value;
+      const account = document.getElementById("txAccount").value;
+      const amount = parseFloat(document.getElementById("txAmount").value);
+      const category = document.getElementById("txCategory").value.trim();
+      const notes = document.getElementById("txNotes").value.trim();
+
+      if (!account) {
+        alert("Please select an account");
+        return;
+      }
+      if (!amount || amount <= 0) {
+        alert("Please enter a valid amount");
+        return;
+      }
+
+      transactions.push({
+        id: uid(),
+        date,
+        type,
+        account,
+        amount,
+        category,
+        notes
+      });
+      save(KEY_TX, transactions);
+
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txCategory").value = "";
+      document.getElementById("txNotes").value = "";
+
+      renderAll();
+    });
+
+    txBody.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-action='del-tx']");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (!confirm("Delete this transaction?")) return;
+      transactions = transactions.filter(t => t.id !== id);
+      save(KEY_TX, transactions);
+      renderAll();
+    });
+
+    // --- Filters ---
+    document.getElementById("filterAccount").addEventListener("change", renderTransactions);
+    document.getElementById("filterType").addEventListener("change", renderTransactions);
+    document.getElementById("filterFrom").addEventListener("change", renderTransactions);
+    document.getElementById("filterTo").addEventListener("change", renderTransactions);
+
+    // --- Export CSV ---
+    document.getElementById("btnExport").addEventListener("click", () => {
+      if (!transactions.length) {
+        alert("No transactions to export");
+        return;
+      }
+      const rows = transactions.map(t => ({
+        id: t.id,
+        date: t.date,
+        type: t.type,
+        account: t.account,
+        amount: t.amount,
+        category: t.category || "",
+        notes: t.notes || ""
+      }));
+      const csv = toCSV(rows);
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "personal-money-tracker.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    function toCSV(rows) {
+      if (!rows.length) return "";
+      const keys = Object.keys(rows[0]);
+      const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+      const lines = [keys.map(esc).join(",")];
+      rows.forEach(r => {
+        lines.push(keys.map(k => esc(r[k])).join(","));
+      });
+      return lines.join("\n");
+    }
+
+    // --- Reset all data ---
+    document.getElementById("btnResetAll").addEventListener("click", () => {
+      if (!confirm("This will clear ALL accounts and transactions from this browser. Continue?")) return;
+      accounts = [];
+      transactions = [];
+      save(KEY_ACCOUNTS, accounts);
+      save(KEY_TX, transactions);
+      renderAll();
+    });
+
+    // --- Init ---
+    if (document.getElementById("txDate")) {
+      document.getElementById("txDate").value = todayISO();
+    }
+    renderAll();
+  </script>
+</body>
+</html>
